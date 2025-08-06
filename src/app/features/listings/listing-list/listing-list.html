@@ -1,0 +1,261 @@
+<div class="home-container">
+  <!-- Hero Section with Featured Listings Carousel -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Find Your Perfect Home</h1>
+      <p>Discover amazing rental properties in your area</p>
+    </div>
+    
+    <div class="featured-carousel" *ngIf="featuredListings$ | async as featuredListings">
+      <h2>Featured Properties</h2>
+    <button class="gd-primary-btn add-meter-number" [routerLink]="['/listings/','create']">ADD</button>
+      <div class="carousel-container">
+        <div class="carousel-track" *ngFor="let listing of featuredListings; let i = index">
+          <mat-card class="featured-card" [routerLink]="['/listings', listing.id]">
+            <div class="card-image">
+              <img [src]="getListingImageUrl(listing)" [alt]="listing.title" />
+              <div class="price-badge">{{ formatPrice(listing.price) }}/month</div>
+              <button mat-icon-button 
+                      class="favorite-btn"
+                      [class.favorited]="isFavorite(listing.id!)"
+                      (click)="onToggleFavorite(listing.id!); $event.stopPropagation()">
+                <mat-icon>{{ isFavorite(listing.id!) ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+            </div>
+            <mat-card-content>
+              <h3>{{ listing.title }}</h3>
+              <p class="location">
+                <mat-icon>location_on</mat-icon>
+                {{ listing.address }}, {{ listing.city }}
+              </p>
+              <div class="property-details">
+                <span class="detail">
+                  <mat-icon>bed</mat-icon>
+                  {{ listing.bedrooms }} bed
+                </span>
+                <span class="detail">
+                  <mat-icon>bathtub</mat-icon>
+                  {{ listing.bathrooms }} bath
+                </span>
+                <span class="detail">
+                  <mat-icon>square_foot</mat-icon>
+                  {{ listing.area }} sq ft
+                </span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search and Filter Section -->
+  <section class="search-filter-section">
+    <mat-card class="filter-card">
+      <mat-card-header>
+        <mat-card-title>Find Your Perfect Match</mat-card-title>
+      </mat-card-header>
+      
+      <mat-card-content>
+        <form [formGroup]="filterForm" class="filter-form">
+          <!-- Search Bar -->
+          <div class="search-row">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Search properties...</mat-label>
+              <input matInput formControlName="searchTerm" placeholder="Location, keywords, etc.">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline">
+              <mat-label>Sort by</mat-label>
+              <mat-select formControlName="sortBy">
+                <mat-option *ngFor="let option of sortOptions" [value]="option.value">
+                  {{ option.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Filter Options -->
+          <div class="filter-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Min Price</mat-label>
+              <input matInput type="number" formControlName="minPrice" placeholder="0">
+              <span matPrefix>$</span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Max Price</mat-label>
+              <input matInput type="number" formControlName="maxPrice" placeholder="Any">
+              <span matPrefix>$</span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Bedrooms</mat-label>
+              <mat-select formControlName="bedrooms">
+                <mat-option value="">Any</mat-option>
+                <mat-option value="1">1+</mat-option>
+                <mat-option value="2">2+</mat-option>
+                <mat-option value="3">3+</mat-option>
+                <mat-option value="4">4+</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Bathrooms</mat-label>
+              <mat-select formControlName="bathrooms">
+                <mat-option value="">Any</mat-option>
+                <mat-option value="1">1+</mat-option>
+                <mat-option value="2">2+</mat-option>
+                <mat-option value="3">3+</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" placeholder="Enter city">
+            </mat-form-field>
+          </div>
+
+          <!-- Checkbox Filters -->
+          <div class="checkbox-row">
+            <mat-checkbox formControlName="furnished">Furnished</mat-checkbox>
+            <mat-checkbox formControlName="vegetarianFriendly">Vegetarian Friendly</mat-checkbox>
+          </div>
+
+          <!-- Filter Actions -->
+          <div class="filter-actions">
+            <button mat-button type="button" (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Clear Filters
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- Listings Grid Section -->
+  <section class="listings-section">
+    <div class="section-header">
+      <h2>Available Properties</h2>
+      <p *ngIf="!isLoading">{{ totalListings }} properties found</p>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-container" *ngIf="isLoading">
+      <mat-spinner></mat-spinner>
+      <p>Loading properties...</p>
+    </div>
+
+    <!-- Listings Grid -->
+    <div class="listings-grid" *ngIf="displayedListings$ | async as listings; else noListings">
+      <mat-card class="listing-card" *ngFor="let listing of listings" [routerLink]="['/listings', listing.id]">
+        <div class="card-image">
+          <img [src]="getListingImageUrl(listing)" [alt]="listing.title" />
+          <div class="price-badge">{{ formatPrice(listing.price) }}/month</div>
+          <button mat-icon-button 
+                  class="favorite-btn"
+                  [class.favorited]="isFavorite(listing.id!)"
+                  (click)="onToggleFavorite(listing.id!); $event.stopPropagation()">
+            <mat-icon>{{ isFavorite(listing.id!) ? 'favorite' : 'favorite_border' }}</mat-icon>
+          </button>
+        </div>
+        
+        <mat-card-content>
+          <h3>{{ listing.title }}</h3>
+          <p class="location">
+            <mat-icon>location_on</mat-icon>
+            {{ listing.address }}, {{ listing.city }}
+          </p>
+          <p class="description">{{ listing.description | slice:0:100 }}...</p>
+          
+          <div class="property-details">
+            <span class="detail">
+              <mat-icon>bed</mat-icon>
+              {{ listing.bedrooms }} bed
+            </span>
+            <span class="detail">
+              <mat-icon>bathtub</mat-icon>
+              {{ listing.bathrooms }} bath
+            </span>
+            <span class="detail">
+              <mat-icon>square_foot</mat-icon>
+              {{ listing.area }} sq ft
+            </span>
+          </div>
+
+          <!-- Amenities Chips -->
+          <div class="amenities" *ngIf="listing.amenities?.length">
+            <mat-chip-set>
+              <mat-chip *ngFor="let amenity of listing.amenities.slice(0, 3)">
+                {{ amenity }}
+              </mat-chip>
+              <mat-chip *ngIf="listing.amenities.length > 3">
+                +{{ listing.amenities.length - 3 }} more
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <!-- Property Tags -->
+          <div class="property-tags">
+            <mat-chip *ngIf="listing.furnished" class="tag-furnished">Furnished</mat-chip>
+            <mat-chip *ngIf="listing.vegetarianFriendly" class="tag-veg">Veg Friendly</mat-chip>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button mat-button color="primary">
+            <mat-icon>visibility</mat-icon>
+            View Details
+          </button>
+          <button mat-button *ngIf="authService.isAuthenticated">
+            <mat-icon>message</mat-icon>
+            Contact
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- No Listings Message -->
+    <ng-template #noListings>
+      <div class="no-listings" *ngIf="!isLoading">
+        <mat-icon>home_work</mat-icon>
+        <h3>No properties found</h3>
+        <p>Try adjusting your search criteria or clear filters to see more results.</p>
+        <button mat-raised-button color="primary" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      </div>
+    </ng-template>
+
+    <!-- Pagination -->
+    <mat-paginator
+      *ngIf="totalListings > pageSize"
+      [length]="totalListings"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[6, 12, 24, 48]"
+      [pageIndex]="pageIndex"
+      (page)="onPageChange($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  </section>
+
+  <!-- Call to Action Section -->
+  <section class="cta-section" *ngIf="!authService.isAuthenticated">
+    <mat-card class="cta-card">
+      <mat-card-content>
+        <h2>Ready to List Your Property?</h2>
+        <p>Join thousands of landlords who trust Rent Hub to find quality tenants.</p>
+        <div class="cta-actions">
+          <button mat-raised-button color="primary" routerLink="/auth/register">
+            Get Started
+          </button>
+          <button mat-button routerLink="/auth/login">
+            Sign In
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</div>

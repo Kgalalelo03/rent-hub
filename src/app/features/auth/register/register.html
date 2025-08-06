@@ -1,0 +1,82 @@
+<div class="register-container">
+  <mat-card class="register-card">
+    <mat-card-header>
+      <mat-card-title>Create an Account</mat-card-title>
+      <mat-card-subtitle>Join Rent Hub today</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <input matInput type="text" formControlName="fullName" required>
+          <mat-icon matSuffix>person</mat-icon>
+          <mat-error *ngIf="fullName?.invalid && fullName?.touched">
+            <span *ngIf="fullName?.errors?.['required']">Full name is required</span>
+            <span *ngIf="fullName?.errors?.['minlength']">Name must be at least 2 characters</span>
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" required>
+          <mat-icon matSuffix>email</mat-icon>
+          <mat-error *ngIf="email?.invalid && email?.touched">
+            <span *ngIf="email?.errors?.['required']">Email is required</span>
+            <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input matInput 
+                 [type]="hidePassword ? 'password' : 'text'" 
+                 formControlName="password" 
+                 required>
+          <mat-icon matSuffix 
+                    (click)="togglePasswordVisibility()" 
+                    class="password-toggle">
+            {{hidePassword ? 'visibility' : 'visibility_off'}}
+          </mat-icon>
+          <mat-error *ngIf="password?.invalid && password?.touched">
+            <span *ngIf="password?.errors?.['required']">Password is required</span>
+            <span *ngIf="password?.errors?.['minlength']">Password must be at least 6 characters</span>
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput 
+                 [type]="hideConfirmPassword ? 'password' : 'text'" 
+                 formControlName="confirmPassword" 
+                 required>
+          <mat-icon matSuffix 
+                    (click)="toggleConfirmPasswordVisibility()" 
+                    class="password-toggle">
+            {{hideConfirmPassword ? 'visibility' : 'visibility_off'}}
+          </mat-icon>
+          <mat-error *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+            <span *ngIf="confirmPassword?.errors?.['required']">Please confirm your password</span>
+          </mat-error>
+          <mat-error *ngIf="registerForm.errors?.['passwordMismatch'] && confirmPassword?.touched">
+            Passwords do not match
+          </mat-error>
+        </mat-form-field>
+
+        <button mat-raised-button 
+                color="primary" 
+                type="submit" 
+                class="register-button full-width"
+                [disabled]="isLoading">
+          <mat-spinner *ngIf="isLoading" diameter="20" class="inline-spinner"></mat-spinner>
+          <span *ngIf="isLoading">Creating Account...</span>
+          <span *ngIf="!isLoading">Create Account</span>
+        </button>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <p>Already have an account? <a routerLink="/auth/login">Sign in</a></p>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -1,0 +1,360 @@
+<div class="listing-detail-container" *ngIf="listing$ | async as listing">
+  <!-- Image Gallery -->
+  <div class="image-gallery" *ngIf="listing.images && listing.images.length > 0">
+    <div class="main-image-container">
+      <img 
+        [src]="listing.images[currentImageIndex]" 
+        [alt]="listing.title"
+        class="main-image">
+      
+      <!-- Navigation arrows -->
+      <button 
+        mat-icon-button 
+        class="nav-button prev-button"
+        (click)="previousImage()"
+        *ngIf="listing.images.length > 1">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      
+      <button 
+        mat-icon-button 
+        class="nav-button next-button"
+        (click)="nextImage(listing.images.length)"
+        *ngIf="listing.images.length > 1">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      
+      <!-- Image counter -->
+      <div class="image-counter" *ngIf="listing.images.length > 1">
+        {{ currentImageIndex + 1 }} / {{ listing.images.length }}
+      </div>
+    </div>
+    
+    <!-- Thumbnail strip -->
+    <div class="thumbnail-strip" *ngIf="listing.images.length > 1">
+      <img 
+        *ngFor="let image of listing.images; let i = index"
+        [src]="image"
+        [alt]="'Thumbnail ' + (i + 1)"
+        class="thumbnail"
+        [class.active]="i === currentImageIndex"
+        (click)="currentImageIndex = i">
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content-layout">
+    <!-- Left Column - Property Details -->
+    <div class="property-info">
+      <mat-card class="info-card">
+        <mat-card-header>
+          <div class="header-content">
+            <div class="title-section">
+              <h1 class="property-title">{{ listing.title }}</h1>
+              <div class="location">
+                <mat-icon>location_on</mat-icon>
+                <span>{{ listing.address }}, {{ listing.city }}</span>
+              </div>
+            </div>
+            
+            <div class="price-section">
+              <span class="price">R{{ listing.price | number }}</span>
+              <span class="period">/month</span>
+            </div>
+          </div>
+        </mat-card-header>
+
+        <mat-card-content>
+          <!-- Quick Actions -->
+          <div class="quick-actions">
+            <button 
+              mat-raised-button 
+              color="primary"
+              (click)="contactOwner(listing)">
+              <mat-icon>email</mat-icon>
+              Contact Owner
+            </button>
+            
+            <button 
+              mat-stroked-button 
+              [color]="isFavorite ? 'warn' : 'primary'"
+              (click)="toggleFavorite(listing)">
+              <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+              {{ isFavorite ? 'Favorited' : 'Add to Favorites' }}
+            </button>
+            
+            <button 
+              mat-icon-button 
+              (click)="shareProperty(listing)"
+              matTooltip="Share Property">
+              <mat-icon>share</mat-icon>
+            </button>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Property Details Grid -->
+          <div class="property-details">
+            <h3>Property Details</h3>
+            <div class="details-grid">
+              <div class="detail-item">
+                <mat-icon>bed</mat-icon>
+                <span class="label">Bedrooms</span>
+                <span class="value">{{ listing.bedrooms }}</span>
+              </div>
+              
+              <div class="detail-item">
+                <mat-icon>bathroom</mat-icon>
+                <span class="label">Bathrooms</span>
+                <span class="value">{{ listing.bathrooms }}</span>
+              </div>
+              
+              <div class="detail-item">
+                <mat-icon>square_foot</mat-icon>
+                <span class="label">Size</span>
+                <span class="value">{{ listing.size }} m²</span>
+              </div>
+              
+              <div class="detail-item" *ngIf="listing.parking">
+                <mat-icon>local_parking</mat-icon>
+                <span class="label">Parking</span>
+                <span class="value">{{ listing.parking }} spaces</span>
+              </div>
+              
+              <div class="detail-item">
+                <mat-icon>home</mat-icon>
+                <span class="label">Type</span>
+                <span class="value">{{ listing.propertyType }}</span>
+              </div>
+              
+              <div class="detail-item" *ngIf="listing.availableFrom">
+                <mat-icon>event</mat-icon>
+                <span class="label">Available</span>
+                <span class="value">{{ listing.availableFrom | date:'mediumDate' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Description -->
+          <div class="description-section">
+            <h3>Description</h3>
+            <p class="description">{{ listing.description }}</p>
+          </div>
+
+          <!-- Amenities -->
+          <div class="amenities-section" *ngIf="listing.amenities && listing.amenities.length > 0">
+            <h3>Amenities</h3>
+            <mat-chip-set>
+              <mat-chip *ngFor="let amenity of listing.amenities">
+                {{ amenity }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <!-- Additional Info -->
+          <div class="additional-info" *ngIf="listing.isVegetarianFriendly || listing.leaseDuration">
+            <h3>Additional Information</h3>
+            <div class="info-items">
+              <div class="info-item" *ngIf="listing.isVegetarianFriendly">
+                <mat-icon color="primary">eco</mat-icon>
+                <span>Vegetarian Friendly</span>
+              </div>
+              
+              <div class="info-item" *ngIf="listing.leaseDuration">
+                <mat-icon>schedule</mat-icon>
+                <span>Lease Duration: {{ listing.leaseDuration }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Right Column - Owner Info & Comments -->
+    <div class="sidebar">
+      <!-- Owner Information -->
+      <mat-card class="owner-card">
+        <mat-card-header>
+          <mat-card-title>Property Owner</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="owner-info">
+            <div class="owner-details">
+              <div class="owner-name">{{ listing.ownerName }}</div>
+              <div class="owner-contact">{{ listing.ownerEmail }}</div>
+              <div class="listing-stats">
+                <span class="stat">
+                  <mat-icon>visibility</mat-icon>
+                  {{ listing.viewCount || 0 }} views
+                </span>
+                <span class="stat">
+                  <mat-icon>favorite</mat-icon>
+                  {{ listing.favoriteCount || 0 }} favorites
+                </span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Comments Section -->
+      <mat-card class="comments-card">
+        <mat-card-header>
+          <mat-card-title>
+            Comments
+            <mat-icon matBadge="{{ (comments$ | async)?.length || 0 }}" matBadgeColor="primary">
+              comment
+            </mat-icon>
+          </mat-card-title>
+        </mat-card-header>
+        
+        <mat-card-content>
+          <!-- Add Comment Form -->
+          <div class="add-comment-section" *ngIf="authService.isAuthenticated">
+            <form [formGroup]="commentForm" (ngSubmit)="onSubmitComment()">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Add a comment</mat-label>
+                <textarea 
+                  matInput 
+                  formControlName="content"
+                  rows="3"
+                  placeholder="Share your thoughts about this property..."></textarea>
+                <mat-error *ngIf="commentForm.get('content')?.hasError('required')">
+                  Comment is required
+                </mat-error>
+                <mat-error *ngIf="commentForm.get('content')?.hasError('minlength')">
+                  Comment must be at least 10 characters
+                </mat-error>
+                <mat-error *ngIf="commentForm.get('content')?.hasError('maxlength')">
+                  Comment cannot exceed 500 characters
+                </mat-error>
+              </mat-form-field>
+              
+              <div class="comment-actions">
+                <button 
+                  mat-raised-button 
+                  color="primary" 
+                  type="submit"
+                  [disabled]="!commentForm.valid || isSubmittingComment">
+                  <mat-icon *ngIf="isSubmittingComment">
+                    <mat-spinner diameter="16"></mat-spinner>
+                  </mat-icon>
+                  <mat-icon *ngIf="!isSubmittingComment">send</mat-icon>
+                  {{ isSubmittingComment ? 'Posting...' : 'Post Comment' }}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Login Prompt -->
+          <div class="login-prompt" *ngIf="!authService.isAuthenticated">
+            <p>Please <a routerLink="/auth/login">login</a> to add comments.</p>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Comments List -->
+          <div class="comments-list">
+            <div 
+              *ngFor="let comment of comments$ | async" 
+              class="comment-item">
+              
+              <div class="comment-header">
+                <span class="comment-author">{{ comment.userName }}</span>
+                <span class="comment-date">{{ comment.createdAt | date:'short' }}</span>
+              </div>
+              
+              <div class="comment-content">{{ comment.content }}</div>
+              
+              <div class="comment-actions">
+                <button 
+                  mat-button 
+                  (click)="toggleReplyForm(comment.id)"
+                  *ngIf="authService.isAuthenticated">
+                  <mat-icon>reply</mat-icon>
+                  Reply
+                </button>
+              </div>
+
+              <!-- Reply Form -->
+              <div class="reply-form" *ngIf="showReplyForm[comment.id]">
+                <form [formGroup]="replyForms[comment.id]" (ngSubmit)="onSubmitReply(comment.id)">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Write a reply</mat-label>
+                    <textarea 
+                      matInput 
+                      formControlName="content"
+                      rows="2"></textarea>
+                  </mat-form-field>
+                  
+                  <div class="reply-actions">
+                    <button 
+                      mat-raised-button 
+                      color="primary" 
+                      type="submit"
+                      [disabled]="!replyForms[comment.id].valid || isSubmittingReply[comment.id]">
+                      {{ isSubmittingReply[comment.id] ? 'Posting...' : 'Reply' }}
+                    </button>
+                    
+                    <button 
+                      mat-button 
+                      type="button"
+                      (click)="toggleReplyForm(comment.id)">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Replies -->
+              <div class="replies" *ngIf="comment.replies && comment.replies.length > 0">
+                <div 
+                  *ngFor="let reply of comment.replies" 
+                  class="reply-item">
+                  
+                  <div class="reply-header">
+                    <span class="reply-author">{{ reply.userName }}</span>
+                    <span class="reply-date">{{ reply.createdAt | date:'short' }}</span>
+                  </div>
+                  
+                  <div class="reply-content">{{ reply.content }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Comments State -->
+            <div class="no-comments" *ngIf="(comments$ | async)?.length === 0">
+              <mat-icon>comment</mat-icon>
+              <p>No comments yet. Be the first to comment!</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="isLoading">
+  <mat-spinner></mat-spinner>
+  <p>Loading property details...</p>
+</div>
+
+<!-- Not Found State -->
+<div class="not-found-container" *ngIf="!(listing$ | async) && !isLoading">
+  <mat-card class="not-found-card">
+    <mat-card-content>
+      <div class="not-found-content">
+        <mat-icon class="not-found-icon">home_work</mat-icon>
+        <h2>Property Not Found</h2>
+        <p>The property you're looking for doesn't exist or has been removed.</p>
+        <button mat-raised-button color="primary" routerLink="/home">
+          <mat-icon>arrow_back</mat-icon>
+          Back to Listings
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

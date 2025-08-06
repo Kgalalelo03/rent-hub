@@ -1,0 +1,357 @@
+<div class="create-listing-container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Create New Listing</mat-card-title>
+      <mat-card-subtitle>Share your property with potential tenants</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="listingForm" (ngSubmit)="onSubmit()">
+        <mat-stepper #stepper linear>
+          <!-- Step 1: Basic Information -->
+          <mat-step [stepControl]="listingForm.get('title')!">
+            <ng-template matStepLabel>Basic Information</ng-template>
+            
+            <div class="step-content">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Property Title</mat-label>
+                <input matInput formControlName="title" placeholder="e.g., Beautiful 2BR Apartment in Downtown">
+                <mat-hint>{{ title?.value?.length || 0 }}/100 characters</mat-hint>
+                <mat-error *ngIf="title?.invalid && title?.touched">
+                  <span *ngIf="title?.errors?.['required']">Title is required</span>
+                  <span *ngIf="title?.errors?.['minlength']">Title must be at least 5 characters</span>
+                  <span *ngIf="title?.errors?.['maxlength']">Title cannot exceed 100 characters</span>
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="4" 
+                          placeholder="Describe your property, its features, and what makes it special..."></textarea>
+                <mat-hint>{{ description?.value?.length || 0 }}/1000 characters</mat-hint>
+                <mat-error *ngIf="description?.invalid && description?.touched">
+                  <span *ngIf="description?.errors?.['required']">Description is required</span>
+                  <span *ngIf="description?.errors?.['minlength']">Description must be at least 20 characters</span>
+                  <span *ngIf="description?.errors?.['maxlength']">Description cannot exceed 1000 characters</span>
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="step-actions">
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 2: Location -->
+          <mat-step [stepControl]="listingForm.get('address')!">
+            <ng-template matStepLabel>Location</ng-template>
+            
+            <div class="step-content">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Street Address</mat-label>
+                <input matInput formControlName="address" placeholder="123 Main Street">
+                <mat-error *ngIf="address?.invalid && address?.touched">
+                  <span *ngIf="address?.errors?.['required']">Address is required</span>
+                  <span *ngIf="address?.errors?.['minlength']">Address must be at least 5 characters</span>
+                </mat-error>
+              </mat-form-field>
+
+              <div class="location-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>City</mat-label>
+                  <input matInput formControlName="city" placeholder="New York">
+                  <mat-error *ngIf="city?.invalid && city?.touched">
+                    <span *ngIf="city?.errors?.['required']">City is required</span>
+                    <span *ngIf="city?.errors?.['minlength']">City must be at least 2 characters</span>
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>State</mat-label>
+                  <mat-select formControlName="state">
+                    <mat-option *ngFor="let state of states" [value]="state">{{ state }}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="state?.invalid && state?.touched">
+                    <span *ngIf="state?.errors?.['required']">State is required</span>
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>ZIP Code</mat-label>
+                  <input matInput formControlName="zipCode" placeholder="12345">
+                  <mat-error *ngIf="zipCode?.invalid && zipCode?.touched">
+                    <span *ngIf="zipCode?.errors?.['required']">ZIP code is required</span>
+                    <span *ngIf="zipCode?.errors?.['pattern']">Invalid ZIP code format</span>
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 3: Property Details -->
+          <mat-step [stepControl]="listingForm.get('price')!">
+            <ng-template matStepLabel>Property Details</ng-template>
+            
+            <div class="step-content">
+              <div class="price-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Monthly Rent (R)</mat-label>
+                  <input matInput type="number" formControlName="price" placeholder="5000">
+                  <mat-error *ngIf="price?.invalid && price?.touched">
+                    <span *ngIf="price?.errors?.['required']">Price is required</span>
+                    <span *ngIf="price?.errors?.['min']">Price must be greater than 0</span>
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="property-specs">
+                <mat-form-field appearance="outline">
+                  <mat-label>Property Type</mat-label>
+                  <mat-select formControlName="propertyType">
+                    <mat-option value="Apartment">Apartment</mat-option>
+                    <mat-option value="House">House</mat-option>
+                    <mat-option value="Townhouse">Townhouse</mat-option>
+                    <mat-option value="Studio">Studio</mat-option>
+                    <mat-option value="Room">Room</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="listingForm.get('propertyType')?.invalid && listingForm.get('propertyType')?.touched">
+                    Property type is required
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bedrooms</mat-label>
+                  <input matInput type="number" formControlName="bedrooms" placeholder="2">
+                  <mat-error *ngIf="bedrooms?.invalid && bedrooms?.touched">
+                    <span *ngIf="bedrooms?.errors?.['required']">Number of bedrooms is required</span>
+                    <span *ngIf="bedrooms?.errors?.['min']">Must be at least 0</span>
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Bathrooms</mat-label>
+                  <input matInput type="number" formControlName="bathrooms" placeholder="1">
+                  <mat-error *ngIf="bathrooms?.invalid && bathrooms?.touched">
+                    <span *ngIf="bathrooms?.errors?.['required']">Number of bathrooms is required</span>
+                    <span *ngIf="bathrooms?.errors?.['min']">Must be at least 0</span>
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Area (m²)</mat-label>
+                  <input matInput type="number" formControlName="area" placeholder="80">
+                  <mat-error *ngIf="area?.invalid && area?.touched">
+                    <span *ngIf="area?.errors?.['required']">Area is required</span>
+                    <span *ngIf="area?.errors?.['min']">Area must be greater than 0</span>
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Parking Spaces</mat-label>
+                  <input matInput type="number" formControlName="parking" placeholder="1">
+                  <mat-error *ngIf="listingForm.get('parking')?.invalid && listingForm.get('parking')?.touched">
+                    <span *ngIf="listingForm.get('parking')?.errors?.['required']">Parking spaces is required</span>
+                    <span *ngIf="listingForm.get('parking')?.errors?.['min']">Must be at least 0</span>
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="availability-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Available From</mat-label>
+                  <input matInput type="date" formControlName="availableFrom">
+                  <mat-error *ngIf="listingForm.get('availableFrom')?.invalid && listingForm.get('availableFrom')?.touched">
+                    Available date is required
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Lease Duration</mat-label>
+                  <mat-select formControlName="leaseDuration">
+                    <mat-option value="6 months">6 months</mat-option>
+                    <mat-option value="12 months">12 months</mat-option>
+                    <mat-option value="18 months">18 months</mat-option>
+                    <mat-option value="24 months">24 months</mat-option>
+                    <mat-option value="Month-to-month">Month-to-month</mat-option>
+                    <mat-option value="Negotiable">Negotiable</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="listingForm.get('leaseDuration')?.invalid && listingForm.get('leaseDuration')?.touched">
+                    Lease duration is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="property-features">
+                <mat-checkbox formControlName="furnished">Furnished</mat-checkbox>
+                <mat-checkbox formControlName="vegetarianFriendly">Vegetarian Friendly</mat-checkbox>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 4: Amenities -->
+          <mat-step>
+            <ng-template matStepLabel>Amenities</ng-template>
+            
+            <div class="step-content">
+              <h3>Select Available Amenities</h3>
+              <div class="amenities-grid">
+                <mat-checkbox 
+                  *ngFor="let amenity of availableAmenities; let i = index"
+                  [formControl]="$any(amenitiesArray.at(i))">
+                  {{ amenity }}
+                </mat-checkbox>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 5: Images -->
+          <mat-step>
+            <ng-template matStepLabel>Photos</ng-template>
+            
+            <div class="step-content">
+              <div class="image-upload-section">
+                <h3>Property Photos</h3>
+                <p>Add up to 10 high-quality photos of your property</p>
+
+                <div class="upload-area">
+                  <input type="file" 
+                         #fileInput 
+                         multiple 
+                         accept="image/*" 
+                         (change)="onImageSelect($event)"
+                         style="display: none;">
+                  
+                  <button mat-raised-button color="primary" (click)="fileInput.click()">
+                    <mat-icon>add_photo_alternate</mat-icon>
+                    Add Photos
+                  </button>
+                </div>
+
+                <div class="image-preview-grid" *ngIf="imagePreviewUrls.length > 0">
+                  <div class="image-preview" *ngFor="let url of imagePreviewUrls; let i = index">
+                    <img [src]="url" [alt]="'Preview ' + (i + 1)">
+                    <button mat-icon-button class="remove-image" (click)="removeImage(i)">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Next</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 6: Contact Information -->
+          <mat-step [stepControl]="listingForm.get('contactName')!">
+            <ng-template matStepLabel>Contact Details</ng-template>
+            
+            <div class="step-content">
+              <h3>Contact Information</h3>
+              <p>This information will be shared with interested tenants</p>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Contact Name</mat-label>
+                <input matInput formControlName="contactName" placeholder="John Doe">
+                <mat-error *ngIf="contactName?.invalid && contactName?.touched">
+                  <span *ngIf="contactName?.errors?.['required']">Contact name is required</span>
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Phone Number</mat-label>
+                <input matInput formControlName="contactPhone" 
+                       placeholder="(555) 123-4567"
+                       (input)="formatPhoneNumber($event)">
+                <mat-error *ngIf="contactPhone?.invalid && contactPhone?.touched">
+                  <span *ngIf="contactPhone?.errors?.['required']">Phone number is required</span>
+                  <span *ngIf="contactPhone?.errors?.['pattern']">Invalid phone number format</span>
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Email Address</mat-label>
+                <input matInput type="email" formControlName="contactEmail" placeholder="john@example.com">
+                <mat-error *ngIf="contactEmail?.invalid && contactEmail?.touched">
+                  <span *ngIf="contactEmail?.errors?.['required']">Email is required</span>
+                  <span *ngIf="contactEmail?.errors?.['email']">Invalid email format</span>
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-raised-button color="primary" matStepperNext>Review</button>
+            </div>
+          </mat-step>
+
+          <!-- Step 7: Review & Submit -->
+          <mat-step>
+            <ng-template matStepLabel>Review & Submit</ng-template>
+            
+            <div class="step-content">
+              <h3>Review Your Listing</h3>
+              <p>Please review all information before submitting your listing</p>
+
+              <div class="review-section">
+                <mat-card class="review-card">
+                  <mat-card-header>
+                    <mat-card-title>{{ listingForm.get('title')?.value }}</mat-card-title>
+                    <mat-card-subtitle>
+                      {{ listingForm.get('address')?.value }}, 
+                      {{ listingForm.get('city')?.value }}, 
+                      {{ listingForm.get('state')?.value }}
+                    </mat-card-subtitle>
+                  </mat-card-header>
+                  
+                  <mat-card-content>
+                    <div class="review-details">
+                      <p><strong>Price:</strong> ${{ listingForm.get('price')?.value }}/month</p>
+                      <p><strong>Bedrooms:</strong> {{ listingForm.get('bedrooms')?.value }}</p>
+                      <p><strong>Bathrooms:</strong> {{ listingForm.get('bathrooms')?.value }}</p>
+                      <p><strong>Area:</strong> {{ listingForm.get('area')?.value }} sq ft</p>
+                      <p><strong>Furnished:</strong> {{ listingForm.get('furnished')?.value ? 'Yes' : 'No' }}</p>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              </div>
+            </div>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious>Back</button>
+              <button mat-button color="accent" (click)="onPreview()" >
+                <mat-icon>preview</mat-icon>
+                Preview
+              </button>
+              <button mat-raised-button color="primary" 
+                      type="submit" 
+                      >
+                <mat-spinner *ngIf="isLoading" diameter="20" class="inline-spinner"></mat-spinner>
+                <mat-icon *ngIf="!isLoading">publish</mat-icon>
+                <span *ngIf="isLoading">Publishing...</span>
+                <span *ngIf="!isLoading">Publish Listing</span>
+              </button>
+            </div>
+          </mat-step>
+        </mat-stepper>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,183 @@
+<div class="preview-container" *ngIf="listingData">
+  <mat-card class="preview-card">
+    <mat-card-header>
+      <mat-card-title>Preview Your Listing</mat-card-title>
+      <mat-card-subtitle>Review your listing before publishing</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Image Gallery -->
+      <div class="image-gallery" *ngIf="imagePreviewUrls.length > 0">
+        <div class="image-grid">
+          <img 
+            *ngFor="let url of imagePreviewUrls; let i = index" 
+            [src]="url" 
+            [alt]="'Property image ' + (i + 1)"
+            class="property-image"
+            [class.main-image]="i === 0">
+        </div>
+      </div>
+
+      <!-- Basic Information -->
+      <div class="info-section">
+        <h2 class="listing-title">{{ listingData.title }}</h2>
+        <p class="listing-description">{{ listingData.description }}</p>
+        
+        <div class="key-details">
+          <div class="detail-item">
+            <mat-icon>attach_money</mat-icon>
+            <span class="price">R{{ listingData.price | number }}</span>
+            <span class="period">/month</span>
+          </div>
+          
+          <div class="detail-item">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ listingData.address }}, {{ listingData.city }}</span>
+          </div>
+          
+          <div class="detail-item">
+            <mat-icon>home</mat-icon>
+            <span>{{ listingData.propertyType }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Property Details -->
+      <div class="property-details">
+        <h3>Property Details</h3>
+        <div class="details-grid">
+          <div class="detail-card">
+            <mat-icon>bed</mat-icon>
+            <span class="detail-label">Bedrooms</span>
+            <span class="detail-value">{{ listingData.bedrooms }}</span>
+          </div>
+          
+          <div class="detail-card">
+            <mat-icon>bathroom</mat-icon>
+            <span class="detail-label">Bathrooms</span>
+            <span class="detail-value">{{ listingData.bathrooms }}</span>
+          </div>
+          
+          <div class="detail-card">
+            <mat-icon>square_foot</mat-icon>
+            <span class="detail-label">Size</span>
+            <span class="detail-value">{{ listingData.size }} m²</span>
+          </div>
+          
+          <div class="detail-card" *ngIf="listingData.parking">
+            <mat-icon>local_parking</mat-icon>
+            <span class="detail-label">Parking</span>
+            <span class="detail-value">{{ listingData.parking }} spaces</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Amenities -->
+      <div class="amenities-section" *ngIf="listingData.amenities && listingData.amenities.length > 0">
+        <h3>Amenities</h3>
+        <div class="amenities-chips">
+          <mat-chip-set>
+            <mat-chip *ngFor="let amenity of listingData.amenities">
+              {{ amenity }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Additional Information -->
+      <div class="additional-info">
+        <div class="info-row" *ngIf="listingData.isVegetarianFriendly">
+          <mat-icon color="primary">eco</mat-icon>
+          <span>Vegetarian Friendly</span>
+        </div>
+        
+        <div class="info-row" *ngIf="listingData.availableFrom">
+          <mat-icon>event</mat-icon>
+          <span>Available from: {{ listingData.availableFrom | date:'mediumDate' }}</span>
+        </div>
+        
+        <div class="info-row" *ngIf="listingData.leaseDuration">
+          <mat-icon>schedule</mat-icon>
+          <span>Lease Duration: {{ listingData.leaseDuration }}</span>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Contact Information -->
+      <div class="contact-info">
+        <h3>Contact Information</h3>
+        <div class="contact-details">
+          <div class="contact-item">
+            <mat-icon>person</mat-icon>
+            <span>{{ listingData.contactName }}</span>
+          </div>
+          
+          <div class="contact-item">
+            <mat-icon>phone</mat-icon>
+            <span>{{ listingData.contactPhone }}</span>
+          </div>
+          
+          <div class="contact-item">
+            <mat-icon>email</mat-icon>
+            <span>{{ listingData.contactEmail }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions class="action-buttons">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="onSubmit()"
+        [disabled]="isSubmitting">
+        <mat-icon *ngIf="isSubmitting">
+          <mat-spinner diameter="20"></mat-spinner>
+        </mat-icon>
+        <mat-icon *ngIf="!isSubmitting">publish</mat-icon>
+        {{ isSubmitting ? 'Publishing...' : 'Publish Listing' }}
+      </button>
+      
+      <button 
+        mat-stroked-button 
+        color="accent" 
+        (click)="onEdit()"
+        [disabled]="isSubmitting">
+        <mat-icon>edit</mat-icon>
+        Edit Listing
+      </button>
+      
+      <button 
+        mat-button 
+        (click)="onCancel()"
+        [disabled]="isSubmitting">
+        <mat-icon>cancel</mat-icon>
+        Cancel
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
+<!-- No Data State -->
+<div class="no-data-container" *ngIf="!listingData">
+  <mat-card class="no-data-card">
+    <mat-card-content>
+      <div class="no-data-content">
+        <mat-icon class="no-data-icon">warning</mat-icon>
+        <h2>No Listing Data Found</h2>
+        <p>Please create a listing first before previewing.</p>
+        <button mat-raised-button color="primary" routerLink="/listings/create">
+          <mat-icon>add</mat-icon>
+          Create Listing
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

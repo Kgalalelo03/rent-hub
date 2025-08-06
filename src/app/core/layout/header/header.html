@@ -1,0 +1,48 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <div class="brand-container">
+    <mat-icon class="brand-icon">apartment</mat-icon>
+    <span class="brand-name">RentHub</span>
+  </div>
+
+  <div class="nav-links">
+    <a mat-button routerLink="/listings" routerLinkActive="active-link">
+      <mat-icon>search</mat-icon>
+      <span>Browse Listings</span>
+    </a>
+    
+    <a *ngIf="authService.user$ | async" mat-button routerLink="/auth/login" routerLinkActive="active-link">
+      <mat-icon>list_alt</mat-icon>
+      <span>My Listings</span>
+    </a>
+  </div>
+
+  <div class="user-section">
+    <div *ngIf="authService.user$ | async as user; else loginButton">
+      <button mat-icon-button [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      
+      <mat-menu #userMenu="matMenu">
+        <button mat-menu-item disabled>
+          <mat-icon>email</mat-icon>
+          <span>{{ user.email }}</span>
+        </button>
+        <button mat-menu-item routerLink="/profile">
+          <mat-icon>person</mat-icon>
+          <span>Profile</span>
+        </button>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </mat-menu>
+    </div>
+    
+    <ng-template #loginButton>
+      <button mat-button routerLink="/login">
+        <mat-icon>login</mat-icon>
+        <span>Login</span>
+      </button>
+    </ng-template>
+  </div>
+</mat-toolbar>
